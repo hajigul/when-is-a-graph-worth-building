@@ -3,7 +3,6 @@
 **A controlled benchmark for deciding when a knowledge graph is worth building for
 retrieval — and a decision rule you can apply to your own deployment.**
 
-[![CI](https://github.com/hajigul/when-is-a-graph-worth-building/actions/workflows/ci.yml/badge.svg)](https://github.com/hajigul/when-is-a-graph-worth-building/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-71%20passing-brightgreen.svg)](tests)
@@ -13,7 +12,7 @@ GraphRAG is widely reported to beat vector RAG, and widely reported to lose to i
 your task that nobody measures.
 
 <p align="center">
-  <img src="figures/contradiction.png" width="460" alt="Vector RAG answers 94% of counting questions and 11% of two-step joins; GraphRAG answers 80% and 86%.">
+  <img src="contradiction.png" width="460" alt="Vector RAG answers 94% of counting questions and 11% of two-step joins; GraphRAG answers 80% and 86%.">
 </p>
 
 Inside a single benchmark, under an identical token budget, vector retrieval answers
@@ -95,7 +94,7 @@ docker compose up
 
 ### 1. Question type beats system choice
 
-<p align="center"><img src="figures/by_qtype.png" width="760" alt="Answerability by question type for all four systems."></p>
+<p align="center"><img src="by_qtype.png" width="760" alt="Answerability by question type for all four systems."></p>
 
 The spread *within* a single system (0.000 to 0.944 for vector RAG) is larger than
 the spread *between* systems on any one question type.
@@ -119,11 +118,11 @@ budget displaces exactly the complete relation sweep that negation depends on.
 Paired bootstrap confirms the reversal is not sampling noise — all seven differences
 are significant, and the sign flips:
 
-<p align="center"><img src="figures/bootstrap_forest.png" width="470" alt="Paired bootstrap of GraphRAG minus vector RAG by question type."></p>
+<p align="center"><img src="bootstrap_forest.png" width="470" alt="Paired bootstrap of GraphRAG minus vector RAG by question type."></p>
 
 ### 2. Missing edges cost about twice what wrong edges cost
 
-<p align="center"><img src="figures/damage_modes.png" width="470" alt="GraphRAG under three graph damage modes."></p>
+<p align="center"><img src="damage_modes.png" width="470" alt="GraphRAG under three graph damage modes."></p>
 
 | Variant | Precision | Recall | Gold passages found | Answerable |
 |---|---|---|---|---|
@@ -148,7 +147,7 @@ silent.
 
 ### 3. Multi-hop failure is a ranking problem, not a traversal problem
 
-<p align="center"><img src="figures/bottleneck.png" width="470" alt="GraphRAG decomposed into reach and ranking by hop count."></p>
+<p align="center"><img src="bottleneck.png" width="470" alt="GraphRAG decomposed into reach and ranking by hop count."></p>
 
 | Hops | Reached by traversal | Kept after ranking | Answerable |
 |---|---|---|---|
@@ -173,7 +172,7 @@ ranking*.
 
 ### 4. Evidence dispersion causally drives the graph's advantage
 
-<p align="center"><img src="figures/quality_dispersion.png" width="760" alt="Answerability against graph recall and against evidence dispersion."></p>
+<p align="center"><img src="quality_dispersion.png" width="760" alt="Answerability against graph recall and against evidence dispersion."></p>
 
 | Dispersion σ | BM25 | Vector | Graph | Hybrid |
 |---|---|---|---|---|
@@ -190,7 +189,7 @@ a causal statement, not a correlation across corpora that differ in many ways at
 
 ## How it works
 
-<p align="center"><img src="figures/framework.png" width="840" alt="The three-stage benchmark framework."></p>
+<p align="center"><img src="framework.png" width="840" alt="The three-stage benchmark framework."></p>
 
 **A. Controlled generation.** A world of entities and gold facts is rendered into a
 corpus where every fact is stated in *exactly one* passage, and the fact→passage map
@@ -224,7 +223,7 @@ committed. To regenerate from scratch:
 graphdecide run    --config configs/main.yaml     # ~6-8 min on an M1 Pro
 graphdecide fit    --config configs/main.yaml
 graphdecide report --config configs/main.yaml
-python figures/make_figures.py                    # rewrites figures/*.pdf
+python make_figures.py                            # rewrites the figures
 ```
 
 `configs/quick.yaml` is a fast smoke run. `configs/neural.yaml` swaps the
@@ -252,7 +251,7 @@ The fitted rule recovers **0.744** answerability against **0.749** for
 unconditionally building the graph, while skipping graph construction in **16.7%** of
 conditions.
 
-<p align="center"><img src="figures/decision_map.png" width="840" alt="Recommendation map over question type and graph precision."></p>
+<p align="center"><img src="decision_map.png" width="840" alt="Recommendation map over question type and graph precision."></p>
 
 **Read this honestly:** the rule does *not* beat always-building-the-graph, and
 always-hybrid is the strongest fixed policy at 0.770. The rule is a structured
@@ -266,6 +265,10 @@ not a validated predictor. See below.
 ```
 ├── Demo.html              self-contained offline demo — double-click it
 ├── Start.command          one-click macOS launcher (venv + tests + web app)
+├── README.md
+├── CITATION.cff
+├── *.png  /  *.pdf        the paper figures
+├── make_figures.py        regenerates every figure from results/
 ├── src/graphdecide/
 │   ├── corpus/            world building, rendering, question generation
 │   ├── graphs/            extraction, controlled perturbation, graph store
@@ -277,7 +280,6 @@ not a validated predictor. See below.
 ├── tests/                 71 tests
 ├── configs/               quick, main, neural
 ├── results/               raw per-query rows, fitted rule, decision table
-├── figures/               paper figures (PDF + PNG) and the script that makes them
 └── docs/
 ```
 
@@ -329,7 +331,7 @@ software:
 }
 ```
 
-See [`CITATION.cff`](CITATION.cff) for the machine-readable version.
+
 
 ## License
 
