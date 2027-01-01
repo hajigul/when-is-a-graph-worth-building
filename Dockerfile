@@ -1,0 +1,28 @@
+# Runs the web app. The benchmark results are built inside the image so the
+# container is useful the moment it starts.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    MPLBACKEND=Agg
+
+WORKDIR /app
+
+COPY pyproject.toml requirements.txt README.md ./
+COPY src ./src
+RUN pip install --no-cache-dir -e .
+
+COPY configs ./configs
+COPY tests ./tests
+
+# A quick sweep, so a fresh container has a fitted rule to serve. Swap in
+# configs/main.yaml for the full grid (around ten minutes).
+RUN graphdecide run --config configs/quick.yaml --out results \
+ && graphdecide fit --out results --name quick \
+ && graphdecide report --out results --name quick
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+
+CMD ["graphdecide", "serve", "--host", "0.0.0.0", "--port", "8000", "--name", "quick"]

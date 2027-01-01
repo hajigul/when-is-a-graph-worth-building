@@ -1,0 +1,4 @@
+# Optional: neural sentence embeddings (runs on Apple Silicon MPS).
+# Install after requirements.txt:  pip install -r requirements-neural.txt
+sentence-transformers>=3.0
+torch>=2.2
