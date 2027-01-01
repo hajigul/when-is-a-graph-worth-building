@@ -189,8 +189,6 @@ a causal statement, not a correlation across corpora that differ in many ways at
 
 ## How it works
 
-<p align="center"><img src="framework.png" width="840" alt="The three-stage benchmark framework."></p>
-
 **A. Controlled generation.** A world of entities and gold facts is rendered into a
 corpus where every fact is stated in *exactly one* passage, and the fact→passage map
 is recorded. The dispersion dial σ decides whether a reasoning chain's facts land in
