@@ -1,0 +1,16 @@
+# A two-minute run. Use this to check the pipeline before the full sweep.
+name: quick
+seeds: [0, 1]
+dispersion: [0.0, 1.0]
+corpus_size: [200]
+max_hops: [2, 3]
+graph_variants:
+  - {source: oracle}
+  - {source: extracted}
+  - {source: extracted, corrupt_rate: 0.30}
+retrieval:
+  context_budget: 1200
+  top_k: 20
+  encoder: lsa
+per_type: 16
+reader: none

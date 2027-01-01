@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should I GraphRAG?</title>
+<meta name="description" content="A controlled benchmark for deciding when a knowledge graph is worth building for retrieval.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Should I GraphRAG?</h1>
+    <span class="sub">When is a knowledge graph worth building for retrieval?</span>
+    <span class="spacer"></span>
+    <button class="ghost" id="histBtn">History<span class="count-pill" id="histCount">0</span></button>
+    <button class="ghost" id="theme">Dark</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-panel="how" aria-selected="true">How it works</button>
+    <button class="tab" role="tab" data-panel="playground" aria-selected="false">Playground</button>
+    <button class="tab" role="tab" data-panel="advisor" aria-selected="false">Advisor</button>
+    <button class="tab" role="tab" data-panel="evidence" aria-selected="false">Evidence</button>
+    <button class="tab" role="tab" data-panel="yourdata" aria-selected="false">Your data</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ═══════════════════ HOW IT WORKS (guided tour) ═══════════════════ -->
+  <section class="panel active" id="how">
+    <div class="hero">
+      <h2>Two true statements that contradict each other</h2>
+      <p>“GraphRAG beats vector search.” “GraphRAG loses to vector search.” Published results support
+         both, and teams spend months building knowledge graphs without knowing which camp they are in.</p>
+      <p>The disagreement is not really about GraphRAG. It is about <strong>what you ask it</strong>,
+         <strong>where the evidence sits</strong>, and <strong>how good a graph you can actually build</strong>.
+         This page walks through an experiment that holds those three things steady, one at a time,
+         and measures what happens.</p>
+      <div class="cta">
+        <button class="primary" style="width:auto" data-goto="playground">See it happen on one question</button>
+        <button class="ghost" data-goto="advisor">Skip to the recommendation tool</button>
+      </div>
+    </div>
+    <div class="story" id="storyBody"></div>
+  </section>
+
+  <!-- ═══════════════════════════ PLAYGROUND ═══════════════════════════ -->
+  <section class="panel" id="playground">
+    <div class="card">
+      <h2>One question, four systems, side by side</h2>
+      <p class="hint" id="pgIntro">Every system gets the same question and the same
+        <span class="term" data-tip="The number of tokens of context each system may put in the prompt. Holding it equal is what makes the comparison fair: otherwise you are mostly measuring who was allowed to send more text.">token budget</span>.
+        Passages shaded green are the ones that genuinely contain the answer, so you can see at a glance
+        who found the evidence and who retrieved plausible-looking text instead.</p>
+      <div class="scenario">
+        <div><label for="pgDispersion">Where the evidence sits</label>
+          <select id="pgDispersion">
+            <option value="scattered" selected>scattered across passages</option>
+            <option value="mixed">mixed</option>
+            <option value="colocated">all in one passage</option>
+          </select></div>
+        <div><label for="pgGraph">Graph quality</label>
+          <select id="pgGraph">
+            <option value="extracted" selected>extracted (realistic)</option>
+            <option value="perfect">perfect (upper bound)</option>
+            <option value="damaged">damaged (30% wrong edges)</option>
+            <option value="incomplete">incomplete (30% missing)</option>
+          </select></div>
+        <div><label for="pgHops">Traversal depth</label>
+          <select id="pgHops"><option>1</option><option selected>2</option><option>3</option></select></div>
+        <div style="flex:1;min-width:230px"><label for="pgQuestion">Question</label>
+          <select id="pgQuestion"></select></div>
+        <div><button class="primary" id="pgRun" style="width:auto">Run</button></div>
+      </div>
+      <div id="pgMeta" class="hint"></div>
+      <div class="note" id="pgTip" hidden></div>
+      <div class="recents" id="pgRecents"></div>
+    </div>
+    <div id="pgResults" style="margin-top:18px">
+      <div class="card"><div class="empty">Pick a question and press Run.
+        Try a <b>two-step</b> question first: that is where the four systems separate most clearly.</div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════ ADVISOR ═════════════════════════════ -->
+  <section class="panel" id="advisor">
+    <div class="grid two">
+      <div class="card">
+        <h2>Describe your deployment</h2>
+        <p class="hint">Every input here is something you can estimate before building anything.</p>
+
+        <h3>What do people ask?</h3>
+        <div class="chips" id="presets"></div>
+        <div id="mix"></div>
+
+        <h3>Your corpus</h3>
+        <label class="field"><span class="row"><span>Passages</span><span class="val" id="corpusVal">5,000</span></span>
+          <input type="range" id="corpusSize" min="2" max="6" step="0.1" value="3.7"></label>
+        <label class="field"><span class="row">
+            <span class="term" data-tip="How far apart the facts behind one answer sit. At 0 a single passage answers the question. At 1 you must join several passages, which is where a graph can help.">Evidence dispersion</span>
+            <span class="val" id="dispVal">0.70</span></span>
+          <input type="range" id="dispersion" min="0" max="1" step="0.05" value="0.7">
+          <span class="val" id="dispWord"></span></label>
+
+        <h3>The graph you could build</h3>
+        <label class="field"><span class="row">
+            <span class="term" data-tip="Of the edges your extraction pipeline produces, the share that are correct. Measure it on a sample of your own data rather than guessing: it is the single most important input here.">Precision</span>
+            <span class="val" id="gpVal">0.85</span></span>
+          <input type="range" id="graphPrecision" min="0.4" max="1" step="0.01" value="0.85"></label>
+        <label class="field"><span class="row">
+            <span class="term" data-tip="Of the true facts in your corpus, the share your pipeline actually extracts. Missing edges break chains silently.">Recall</span>
+            <span class="val" id="grVal">0.80</span></span>
+          <input type="range" id="graphRecall" min="0.4" max="1" step="0.01" value="0.80"></label>
+        <label class="field"><span class="row">
+            <span class="term" data-tip="How many edges outward from the entities in the question the retriever may walk. A k-hop question needs at least k, though depth turns out not to be the usual bottleneck.">Traversal depth</span>
+            <span class="val" id="hopVal">2</span></span>
+          <input type="range" id="maxHops" min="1" max="4" step="1" value="2"></label>
+
+        <h3>Economics</h3>
+        <label class="field"><span class="row"><span>Queries per month</span><span class="val" id="mqVal">100,000</span></span>
+          <input type="range" id="monthlyQueries" min="3" max="7" step="0.1" value="5"></label>
+        <label class="field"><span class="row"><span>USD per 1k context tokens</span></span>
+          <input type="number" id="usdPer1k" value="0.00015" step="0.00005" min="0"></label>
+
+        <button class="primary" id="adviseBtn">Get a recommendation</button>
+        <div class="recents" id="advRecents"></div>
+      </div>
+
+      <div>
+        <div class="card" id="verdictCard"><div class="empty">Set your situation on the left, then ask.</div></div>
+        <div class="card" style="margin-top:18px" id="econCard" hidden></div>
+        <div class="card" style="margin-top:18px" id="breakdownCard" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════ EVIDENCE ════════════════════════════ -->
+  <section class="panel" id="evidence">
+    <div id="evBody"><div class="card"><div class="empty loading">Loading the benchmark results&hellip;</div></div></div>
+  </section>
+
+  <!-- ════════════════════════════ YOUR DATA ═══════════════════════════ -->
+  <section class="panel" id="yourdata">
+    <div class="grid two">
+      <div class="card">
+        <h2>Try it on your own corpus</h2>
+        <p class="hint">Nothing leaves this machine. Paste passages and questions you already know the
+          answers to, and all four systems are scored on them.</p>
+        <h3>Passages</h3>
+        <p class="hint">One per line. Leave a blank line between them for multi-sentence passages.</p>
+        <textarea id="udPassages" placeholder="Ada Lovelace worked with Charles Babbage on the Analytical Engine in London.&#10;Grace Hopper developed COBOL at Remington Rand."></textarea>
+        <h3>Questions</h3>
+        <p class="hint">One per line as <code>question :: answer</code>, or paste JSONL.</p>
+        <textarea id="udQuestions" placeholder="Who worked with Charles Babbage? :: Ada Lovelace&#10;Which language did Grace Hopper develop? :: COBOL"></textarea>
+        <div class="chips" style="margin-top:10px"><button class="ghost" id="udSample">Load a small sample</button></div>
+        <button class="primary" id="udRun" style="margin-top:10px">Score my data</button>
+        <div class="recents" id="udRecents"></div>
+      </div>
+      <div class="card" id="udResults"><div class="empty">Results will appear here.</div></div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="History">
+  <header>
+    <h2>History</h2>
+    <button class="ghost" id="histClose">Close</button>
+  </header>
+  <div class="list" id="histList"></div>
+  <div class="foot">
+    <button class="ghost" id="histClear">Clear all history</button>
+    <p class="hint" style="margin:8px 0 0">Saved in this browser only. Nothing is uploaded.</p>
+  </div>
+</aside>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

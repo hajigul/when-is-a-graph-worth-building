@@ -1,0 +1,27 @@
+# The full sweep reported in the README. Around 10 minutes on an M1 Pro.
+name: main
+seeds: [0, 1, 2]
+dispersion: [0.0, 0.5, 1.0]
+corpus_size: [200, 800]
+max_hops: [2, 3]
+graph_variants:
+  - {source: oracle}                            # upper bound: a perfect graph
+  - {source: extracted}                         # what the rule-based extractor achieves
+  - {source: extracted, corrupt_rate: 0.15}     # mild extraction errors
+  - {source: extracted, corrupt_rate: 0.30}     # heavy extraction errors
+  - {source: extracted, drop_rate: 0.30}        # missed facts
+  - {source: extracted, merge_rate: 0.10}       # entity resolution collapsed entities
+retrieval:
+  context_budget: 1200
+  top_k: 20
+  max_hops: 2        # overridden per condition by the max_hops sweep
+  encoder: lsa       # swap to minilm or bge-small with the neural extra installed
+  lsa_dim: 192
+  fact_budget_ratio: 0.35
+cost:
+  usd_per_1k_context_tokens: 0.00015
+  usd_per_1k_extraction_tokens: 0.00015
+  extraction_tokens_per_chunk: 420
+  monthly_queries: 100000
+per_type: 16
+reader: none
